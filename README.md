@@ -1,73 +1,52 @@
 # AlgoExplorer
 
-AlgoExplorer is an interactive algorithm playground with step-by-step visualizations and an AI tutor that explains each step. It covers searching, sorting, graphs, data structures, and more with detailed explanation and multi-language implementation support.
+See how algorithms work. AlgoExplorer plays 26 data structures and coding-interview patterns one step at a time, with the matching line of Python lit up beside the picture.
 
-## Overview
+**[Try it](https://algo-explorer.vercel.app)**
 
-- Step-by-step visualizations across core algorithm categories.
-- Context-aware AI Tutor with streaming responses.
-- Command palette for fast navigation.
-- Responsive layout with a resizable chat panel.
+![Container With Most Water, paused halfway, with its code beside it](docs/lesson.png)
 
-## Quick Start
+- **26 topics in seven steps**, from recursion and sorting to dynamic programming, in the order you'd study them.
+- **Play, pause, step or scrub** through every lesson, on random inputs. Many lessons take your own input too.
+- **111 LeetCode problems**, 32 marked as must know. Your ticks are saved in your browser.
+- **An AI tutor** that knows which step you're looking at.
+- Works on phones, by keyboard, in dark mode and with reduced motion.
 
-**Prerequisites:** Node.js 18+
+## Run it
+
+You need Node.js 22.18 or newer.
 
 ```bash
 npm install
+npm run dev     # http://localhost:3000
+npm test        # checks every lesson
+npm run build   # type check and production build
 ```
 
-Create `.env.local` (do not commit it):
+The tutor needs an OpenAI key. Put it in `.env.local`, which git ignores. Everything else works without it.
 
 ```
-GEMINI_API_KEY=your_key_here
 OPENAI_API_KEY=your_key_here
 ```
 
-Run the app:
+## How it works
 
-```bash
-npm run dev
-```
+Each lesson is one file in `client/topics`, split into plain functions:
 
-Run the AI API server for ChatGPT:
+| Part | What it does |
+| --- | --- |
+| `run(input)` | Runs the algorithm and records every step as data |
+| `caption(step)` | Says what happened, in a few words |
+| `draw(input, step, run, width, height)` | Returns the shapes for that step, each with a key |
 
-```bash
-npm run dev:server
-```
+`client/lib/stage.ts` draws those shapes as SVG. When a shape with the same key appears in the next step, it glides there from wherever it is now, so scrubbing, pausing and stepping backwards all work without any extra code in the lessons.
 
-## Project Structure
+Because lessons are plain functions, `tests/topics.test.ts` can compare each answer with a brute-force solution on random inputs and draw every step at three screen sizes.
 
-```
-client/
-  components/   # UI components (Visualizer, AIChat, etc.)
-  hooks/        # Custom hooks
-  lib/          # Algorithm data + generators
-  services/     # AI providers and helpers
-  types.ts      # Shared types
-```
+`api/tutor.js` keeps the key, model and instructions on the server. It only accepts short conversations about a step, from the site itself. It has no rate limit, so set a monthly budget on the key.
 
-## Scripts
+To add a topic, copy a file in `client/topics`, then list it in `client/topics/index.ts` and `client/lib/curriculum.ts`.
 
-- `npm run dev`: start the Vite dev server.
-- `npm run dev:server`: start the AI API server (ChatGPT).
-- `npm run build`: create a production build.
-- `npm run preview`: preview the production build.
+## Built with
 
-## Tech Stack
-
-- React 19 + TypeScript
-- Vite 6
-- Tailwind (via CDN) + Lucide + Framer Motion
-- Gemini + OpenAI (server-side API endpoint)
-
-## Roadmap
-
-- [x] Add persistence for chat sessions and saved prompts.
-- [ ] Expand algorithm catalog with dynamic programming and trees.
-- [ ] Add test coverage for algorithm generators and UI flows.
-- [ ] Provide exportable share links for visualizations.
-
-## Contributing
-
-PRs welcome. Please include a short summary, testing notes, and screenshots for UI changes.
+React 19, TypeScript, Vite and SVG. React is the only runtime dependency.

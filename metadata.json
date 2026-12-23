@@ -1,5 +1,5 @@
 {
-  "name": "Algo",
-  "description": "An interactive algorithm visualizer for Binary Search, BFS, and DFS with an AI tutor assistant.",
+  "name": "AlgoExplorer",
+  "description": "See how algorithms work: 26 data structures and coding-interview patterns, played one step at a time beside the code.",
   "requestFramePermissions": []
 }
